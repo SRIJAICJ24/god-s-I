@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Pedestrian Traffic Signal Simulator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero-card">
+            <div>
+                <p class="eyebrow">College Mini Project</p>
+                <h1>Smart Pedestrian Traffic Signal Simulator</h1>
+                <p class="hero-text">
+                    Upload a traffic or pedestrian-crossing video, estimate pedestrian demand,
+                    and simulate a simple signal decision based on count, wait time, and emergency priority.
+                </p>
+            </div>
+
+            <div class="traffic-light-card intro-light">
+                <p class="traffic-light-label">Vehicle Signal Preview</p>
+                <div class="traffic-light-body">
+                    <span class="light red active"></span>
+                    <span class="light yellow"></span>
+                    <span class="light green"></span>
+                </div>
+                <p class="light-caption">Only one light is active at a time.</p>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <section class="alert-card">
+                    {% for message in messages %}
+                        <p>{{ message }}</p>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        {% endwith %}
+
+        <main class="grid-layout">
+            <section class="form-card">
+                <h2>Upload and Configure</h2>
+                <p class="section-text">
+                    Use a short local sample video. The simulator processes sampled frames,
+                    estimates pedestrian activity in a demo waiting zone, and applies fixed signal rules.
+                </p>
+
+                <form action="{{ url_for('process_upload') }}" method="post" enctype="multipart/form-data" class="upload-form">
+                    <label class="field-group">
+                        <span>Traffic / pedestrian video</span>
+                        <input type="file" name="video_file" accept=".mp4,.avi,.mov,.mkv" required>
+                    </label>
+
+                    <div class="two-column-grid">
+                        <label class="field-group">
+                            <span>Pedestrian count threshold</span>
+                            <input
+                                type="number"
+                                name="pedestrian_threshold"
+                                min="1"
+                                value="{{ default_pedestrian_threshold }}"
+                                required
+                            >
+                            <small>Vehicles stop when waiting count reaches this number.</small>
+                        </label>
+
+                        <label class="field-group">
+                            <span>Wait time threshold (seconds)</span>
+                            <input
+                                type="number"
+                                name="wait_time_threshold"
+                                min="1"
+                                value="{{ default_wait_time_threshold }}"
+                                required
+                            >
+                            <small>Used when count is small but people have waited longer.</small>
+                        </label>
+                    </div>
+
+                    <label class="checkbox-row">
+                        <input type="checkbox" name="ambulance_override">
+                        <span>Emergency vehicle priority (simulated for demo)</span>
+                    </label>
+
+                    <button type="submit" class="primary-button">Process Video</button>
+                </form>
+            </section>
+
+            <section class="info-card">
+                <h2>Signal Rules</h2>
+                <ol class="rule-list">
+                    <li>If emergency priority is enabled, the road keeps priority.</li>
+                    <li>If pedestrians are already crossing, keep pedestrian phase active.</li>
+                    <li>If waiting count reaches the threshold, give pedestrians a green phase.</li>
+                    <li>If people wait too long, give pedestrians a green phase even below the count threshold.</li>
+                    <li>Otherwise, keep vehicles moving.</li>
+                </ol>
+
+                <div class="note-box">
+                    <h3>Demo Assumptions</h3>
+                    <p>Waiting zone: lower-right part of the frame.</p>
+                    <p>Crossing zone: center area of the road.</p>
+                    <p>Yellow phase: {{ yellow_duration }} second visual transition in the UI.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

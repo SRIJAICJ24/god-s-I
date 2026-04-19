@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulation Result | Smart Pedestrian Traffic Signal Simulator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="result-header">
+            <div>
+                <p class="eyebrow">Simulation Result</p>
+                <h1>Smart Pedestrian Traffic Signal Simulator</h1>
+                <p class="hero-text">
+                    The uploaded video has been analyzed and the signal decision below was generated
+                    using the configured thresholds and deterministic rules.
+                </p>
+            </div>
+            <a href="{{ url_for('index') }}" class="secondary-button">Analyze Another Video</a>
+        </header>
+
+        <section class="decision-banner {{ decision.final_signal|lower }}">
+            <p class="decision-tag">Final Decision</p>
+            <h2>{{ decision.final_signal }}</h2>
+            <p>{{ decision.explanation }}</p>
+        </section>
+
+        <main class="result-grid">
+            <section class="video-card">
+                <h2>Uploaded Video Preview</h2>
+                <video controls class="video-preview">
+                    <source src="{{ video_url }}">
+                    Your browser does not support video preview.
+                </video>
+                <p class="file-note">File name: {{ original_filename }}</p>
+            </section>
+
+            <section class="traffic-panel">
+                <h2>Traffic Light Simulation</h2>
+                <div
+                    id="trafficLightWidget"
+                    class="traffic-light-card large"
+                    data-final-signal="{{ decision.final_signal }}"
+                    data-yellow-duration="{{ decision.yellow_duration }}"
+                >
+                    <p class="traffic-light-label">Vehicle Signal</p>
+                    <div class="traffic-light-body">
+                        <span class="light red" data-light="red"></span>
+                        <span class="light yellow" data-light="yellow"></span>
+                        <span class="light green" data-light="green"></span>
+                    </div>
+                    <p id="lightStatusText" class="light-caption">
+                        Yellow transition will appear first, then the final signal will be shown.
+                    </p>
+                </div>
+
+                <div class="summary-card compact">
+                    <h3>Rule Explanation</h3>
+                    <p>{{ decision.explanation }}</p>
+                </div>
+            </section>
+        </main>
+
+        <section class="summary-grid">
+            <article class="summary-card">
+                <h3>Waiting Pedestrian Count</h3>
+                <p class="metric">{{ video_summary.waiting_count }}</p>
+                <p>Peak detected count in the waiting zone.</p>
+            </article>
+            <article class="summary-card">
+                <h3>Estimated Waiting Time</h3>
+                <p class="metric">{{ video_summary.waiting_time }} s</p>
+                <p>Accumulated sampled time with pedestrians in the waiting zone.</p>
+            </article>
+            <article class="summary-card">
+                <h3>Crossing Active</h3>
+                <p class="metric">{{ "Yes" if video_summary.crossing_active else "No" }}</p>
+                <p>Based on presence detected in the center crossing zone.</p>
+            </article>
+            <article class="summary-card">
+                <h3>Emergency Override</h3>
+                <p class="metric">{{ "On" if ambulance_override else "Off" }}</p>
+                <p>Emergency vehicle priority (simulated for demo).</p>
+            </article>
+        </section>
+
+        <section class="summary-grid lower-grid">
+            <article class="summary-card">
+                <h3>Detector Used</h3>
+                <p>{{ video_summary.detection_mode }}</p>
+                <p class="muted-text">The app falls back to motion-based demo estimation if the HOG detector finds no people.</p>
+            </article>
+            <article class="summary-card">
+                <h3>Threshold Settings</h3>
+                <p>Pedestrian threshold: {{ pedestrian_threshold }}</p>
+                <p>Wait-time threshold: {{ wait_time_threshold }} seconds</p>
+                <p>Yellow transition: {{ decision.yellow_duration }} seconds</p>
+            </article>
+            <article class="summary-card">
+                <h3>Video Processing Summary</h3>
+                <p>Duration: {{ video_summary.duration_seconds }} seconds</p>
+                <p>Sample interval: {{ video_summary.sample_interval_seconds }} seconds</p>
+                <p>Sampled frames: {{ video_summary.sampled_frames }}</p>
+            </article>
+            <article class="summary-card">
+                <h3>Zone Assumptions</h3>
+                <p>{{ video_summary.waiting_zone_note }}</p>
+                <p>{{ video_summary.crossing_zone_note }}</p>
+                <p>Processed frame size: {{ video_summary.frame_size }}</p>
+            </article>
+        </section>
+
+        <section class="log-card">
+            <h2>Decision Log</h2>
+            <ul class="decision-log">
+                {% for item in decision.decision_log %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

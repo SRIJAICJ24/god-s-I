@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+server_stdout.log
+server_stderr.log
+static/uploads/*
+!static/uploads/.gitkeep
